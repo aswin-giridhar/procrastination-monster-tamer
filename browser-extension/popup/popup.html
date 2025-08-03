@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Primary Action - Open Game -->
+    <button class="footer-btn primary large-btn" id="open-game" style="margin: 10px 0 15px 0; width: calc(100% - 20px); font-size: 18px; padding: 15px;">
+      🎮 Open Game
+    </button>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">
+        <span class="emoji">🐉</span>
+        <h1>Monster Tamer</h1>
+      </div>
+      <div class="header-controls">
+        <button id="compact-mode" class="control-btn" title="Toggle Compact Mode">📱</button>
+        <button id="sound-toggle" class="control-btn" title="Toggle Sound">🔊</button>
+        <button id="toggle-tracking" class="toggle-btn">
+          <span class="toggle-icon">⏸️</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="overview">📊 Overview</button>
+      <button class="tab-btn" data-tab="analytics">📈 Analytics</button>
+      <button class="tab-btn" data-tab="achievements">🏆 Rewards</button>
+    </div>
+
+    <!-- Tab Content Container -->
+    <div class="tab-content">
+      
+      <!-- Overview Tab -->
+      <div class="tab-panel active" id="overview-tab">
+        
+        <!-- Focus Timer -->
+        <div class="focus-timer-section" id="focus-timer-section">
+          <h3>🍅 Focus Timer</h3>
+          <div class="timer-display">
+            <div class="timer-time" id="timer-time">25:00</div>
+            <div class="timer-controls">
+              <button id="timer-start" class="timer-btn">▶️ Start</button>
+              <button id="timer-pause" class="timer-btn" style="display: none;">⏸️ Pause</button>
+              <button id="timer-reset" class="timer-btn">🔄 Reset</button>
+            </div>
+          </div>
+          <div class="timer-settings">
+            <label for="timer-duration">Duration:</label>
+            <select id="timer-duration" title="Select focus timer duration">
+              <option value="25">25 min (Pomodoro)</option>
+              <option value="15">15 min (Short)</option>
+              <option value="45">45 min (Deep Work)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick Pet Actions -->
+        <div class="pet-actions-section">
+          <h3>🐾 Pet Actions</h3>
+          <div class="pet-action-buttons">
+            <button id="feed-pet" class="pet-action-btn">🍖 Feed Pet</button>
+            <button id="battle-now" class="pet-action-btn">⚔️ Battle Now</button>
+            <button id="pause-tracking" class="pet-action-btn">⏸️ Pause 15min</button>
+          </div>
+        </div>
+
+        <!-- Site Visit Counter -->
+        <div class="visit-counter-section">
+          <h3>📊 Site Visits Today</h3>
+          <div class="visit-counter-list" id="visit-counter-list">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Export Data -->
+        <div class="export-section">
+          <h3>💾 Export Data</h3>
+          <button id="export-csv" class="export-btn">📄 Download CSV</button>
+        </div>
+
+      </div>
+
+      <!-- Analytics Tab -->
+      <div class="tab-panel" id="analytics-tab">
+        <div class="analytics-section">
+          <h3>📈 Weekly Trends</h3>
+          <div class="chart-container">
+            <canvas id="weekly-chart" width="300" height="150"></canvas>
+          </div>
+        </div>
+
+        <div class="time-patterns-section">
+          <h3>⏰ Productivity Patterns</h3>
+          <div class="pattern-grid">
+            <div class="pattern-item">
+              <div class="pattern-label">Most Productive Hour</div>
+              <div class="pattern-value" id="best-hour">10-11 AM</div>
+            </div>
+            <div class="pattern-item">
+              <div class="pattern-label">Best Day This Week</div>
+              <div class="pattern-value" id="best-day">Tuesday</div>
+            </div>
+            <div class="pattern-item">
+              <div class="pattern-label">Weekly Average</div>
+              <div class="pattern-value" id="weekly-avg">6h 30m</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="insights-section">
+          <h3>💡 Insights</h3>
+          <div class="insight-list" id="insight-list">
+            <div class="insight-item">
+              <span class="insight-icon">📈</span>
+              <span class="insight-text">You're 25% more productive than last week!</span>
+            </div>
+            <div class="insight-item">
+              <span class="insight-icon">⏰</span>
+              <span class="insight-text">Your focus peaks around 10 AM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Achievements Tab -->
+      <div class="tab-panel" id="achievements-tab">
+        <div class="achievements-section">
+          <h3>🏆 Achievements</h3>
+          <div class="achievement-list" id="achievement-list">
+            <div class="achievement-item unlocked">
+              <div class="achievement-icon">🥇</div>
+              <div class="achievement-details">
+                <div class="achievement-name">First Victory</div>
+                <div class="achievement-desc">Defeat your first monster</div>
+              </div>
+              <div class="achievement-status">✅</div>
+            </div>
+            <div class="achievement-item locked">
+              <div class="achievement-icon">🔥</div>
+              <div class="achievement-details">
+                <div class="achievement-name">Streak Master</div>
+                <div class="achievement-desc">Maintain a 7-day streak</div>
+              </div>
+              <div class="achievement-progress">3/7</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="daily-challenge-section">
+          <h3>🎯 Daily Challenge</h3>
+          <div class="challenge-card">
+            <div class="challenge-title">Focus Champion</div>
+            <div class="challenge-desc">Stay productive for 2 hours straight</div>
+            <div class="challenge-progress">
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 60%;"></div>
+              </div>
+              <div class="progress-text">1.2h / 2h</div>
+            </div>
+            <div class="challenge-reward">🎁 Reward: +50 XP</div>
+          </div>
+        </div>
+
+        <div class="streak-section">
+          <h3>🔥 Current Streak</h3>
+          <div class="streak-display">
+            <div class="streak-number" id="streak-number">3</div>
+            <div class="streak-label">days</div>
+          </div>
+          <div class="streak-calendar">
+            <div class="streak-day completed">M</div>
+            <div class="streak-day completed">T</div>
+            <div class="streak-day completed">W</div>
+            <div class="streak-day current">T</div>
+            <div class="streak-day">F</div>
+            <div class="streak-day">S</div>
+            <div class="streak-day">S</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Account & Pet Info -->
+    <div class="account-section" id="account-section">
+      <div class="account-header">
+        <div class="user-info">
+          <div class="user-avatar">👤</div>
+          <div class="user-details">
+            <div class="user-name" id="user-name">Guest</div>
+            <div class="user-email" id="user-email">Not signed in</div>
+          </div>
+        </div>
+        <button class="settings-btn" id="open-settings">⚙️</button>
+      </div>
+      
+      <div class="pet-info">
+        <div class="pet-avatar" id="pet-avatar">🐉</div>
+        <div class="pet-details">
+          <div class="pet-name" id="pet-name">No Pet</div>
+          <div class="pet-stats">
+            <span class="pet-level">Lvl <span id="pet-level">1</span></span>
+            <span class="pet-health">❤️ <span id="pet-health">100</span>%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Current Status -->
+    <div class="status-card">
+      <div class="current-site">
+        <div class="site-info">
+          <div class="site-title" id="current-title">Loading...</div>
+          <div class="site-domain" id="current-domain">...</div>
+        </div>
+        <div class="site-category" id="current-category">
+          <span class="category-badge">Unknown</span>
+        </div>
+      </div>
+      <div class="time-spent">
+        <span class="time-label">Time on site:</span>
+        <span class="time-value" id="time-spent">0:00</span>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <button id="mark-productive" class="action-btn productive">
+        <span>✅</span> Productive
+      </button>
+      <button id="mark-distracting" class="action-btn distracting">
+        <span>🚫</span> Distracting
+      </button>
+    </div>
+
+    <!-- Today's Stats -->
+    <div class="stats-section">
+      <h2>📊 Today's Activity</h2>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="productivity-score">0%</div>
+          <div class="stat-label">Productivity</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="total-time">0h 0m</div>
+          <div class="stat-label">Total Time</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="tab-switches">0</div>
+          <div class="stat-label">Tab Switches</div>
+        </div>
+      </div>
+      
+      <!-- Productivity Bar -->
+      <div class="productivity-bar">
+        <div class="bar-segment productive" id="productive-bar"></div>
+        <div class="bar-segment neutral" id="neutral-bar"></div>
+        <div class="bar-segment distracting" id="distracting-bar"></div>
+      </div>
+      <div class="bar-labels">
+        <span class="productive">Productive</span>
+        <span class="neutral">Neutral</span>
+        <span class="distracting">Distracting</span>
+      </div>
+    </div>
+
+    <!-- Game Info -->
+    <div class="game-info-section">
+      <h3>🎮 Game Status</h3>
+      <div class="game-stats">
+        <div class="game-stat">
+          <span class="game-stat-label">Monsters Defeated:</span>
+          <span class="game-stat-value" id="monsters-defeated">0</span>
+        </div>
+        <div class="game-stat">
+          <span class="game-stat-label">Current Streak:</span>
+          <span class="game-stat-value" id="current-streak">0 days</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Battle Status -->
+    <div class="battle-status-section" id="battle-status-section" style="display: none;">
+      <h3>⚔️ Battle in Progress!</h3>
+      <div class="battle-info">
+        <div class="battle-monster">
+          <div class="monster-info">
+            <span class="monster-emoji" id="battle-monster-emoji">👹</span>
+            <div class="monster-details">
+              <div class="monster-name" id="battle-monster-name">Scroll Demon</div>
+              <div class="monster-site" id="battle-monster-site">youtube.com</div>
+            </div>
+          </div>
+          <div class="health-bar-container">
+            <div class="health-label">Monster HP</div>
+            <div class="health-bar">
+              <div class="health-fill monster-health" id="monster-health-bar" style="width: 60%;"></div>
+            </div>
+            <div class="health-percentage" id="monster-health-text">60%</div>
+          </div>
+        </div>
+        
+        <div class="battle-vs">VS</div>
+        
+        <div class="battle-pet">
+          <div class="pet-info">
+            <span class="pet-emoji" id="battle-pet-emoji">🐉</span>
+            <div class="pet-details">
+              <div class="pet-name" id="battle-pet-name">Buddy</div>
+              <div class="pet-level" id="battle-pet-level">Level 1</div>
+            </div>
+          </div>
+          <div class="health-bar-container">
+            <div class="health-label">Pet HP</div>
+            <div class="health-bar">
+              <div class="health-fill pet-health" id="pet-health-bar" style="width: 80%;"></div>
+            </div>
+            <div class="health-percentage" id="pet-health-text">80%</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="battle-duration">
+        <span class="duration-label">Battle Duration:</span>
+        <span class="duration-value" id="battle-duration">2m 15s</span>
+      </div>
+      
+      <div class="battle-tip">
+        <div class="tip-text">💡 Stay productive to help your pet attack!</div>
+      </div>
+    </div>
+
+    <!-- External Services -->
+    <div class="services-section">
+      <h3>🔗 External Services</h3>
+      <div class="service-list">
+        <div class="service-item">
+          <span class="service-name">🤖 ACI Integration</span>
+          <span class="service-status disconnected" id="aci-status">Disconnected</span>
+        </div>
+        <div class="service-item">
+          <span class="service-name">🧠 Memories.ai</span>
+          <span class="service-status disconnected" id="memories-status">Disconnected</span>
+        </div>
+        <div class="service-item">
+          <span class="service-name">🎨 Runware</span>
+          <span class="service-status disconnected" id="runware-status">Disconnected</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Sites -->
+    <div class="top-sites">
+      <h3>🏆 Top Sites Today</h3>
+      <div id="top-sites-list" class="sites-list">
+        <!-- Populated by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Extension Status -->
+    <div class="extension-status" id="extension-status">
+      <details>
+        <summary>
+          <span class="status-icon">ℹ️</span>
+          Browser Extension Status
+        </summary>
+        <div class="status-content">
+          <p class="status-message">Extension is active and tracking</p>
+          <div class="status-details">
+            <div class="detail-item">
+              <span>Version:</span>
+              <span id="extension-version">1.0.0</span>
+            </div>
+            <div class="detail-item">
+              <span>Tracking Mode:</span>
+              <span id="tracking-mode">Blacklist</span>
+            </div>
+            <div class="detail-item">
+              <span>Sites Tracked:</span>
+              <span id="sites-tracked">0</span>
+            </div>
+          </div>
+          <div class="support-info">
+            <h4>Need Help?</h4>
+            <p>Visit our <a href="#" id="help-link">documentation</a> or contact support.</p>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Footer Actions -->
+    <div class="footer">
+      <button class="footer-btn" id="privacy-settings">
+        🔒 Privacy Settings
+      </button>
+      <button class="footer-btn" id="clear-data">
+        🗑️ Clear Data
+      </button>
+    </div>
+  </div>
+
+  <!-- Privacy Modal -->
+  <div id="privacy-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🔒 Privacy Settings</h2>
+        <button class="close-btn" id="close-privacy">×</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="setting-group">
+          <label class="setting-label">Privacy Mode</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="privacy-mode" value="blacklist" id="blacklist-mode">
+              <span>Blacklist Mode</span>
+              <small>Track all sites except blacklisted</small>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="privacy-mode" value="whitelist" id="whitelist-mode">
+              <span>Whitelist Mode</span>
+              <small>Only track whitelisted sites</small>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Blacklisted Domains</label>
+          <div class="domain-list" id="blacklist-domains">
+            <!-- Populated by JavaScript -->
+          </div>
+          <div class="add-domain">
+            <input type="text" id="blacklist-input" placeholder="example.com">
+            <button id="add-blacklist">Add</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Whitelisted Domains</label>
+          <div class="domain-list" id="whitelist-domains">
+            <!-- Populated by JavaScript -->
+          </div>
+          <div class="add-domain">
+            <input type="text" id="whitelist-input" placeholder="example.com">
+            <button id="add-whitelist">Add</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Productive Domains</label>
+          <div class="domain-list" id="productive-domains">
+            <!-- Populated by JavaScript -->
+          </div>
+          <div class="add-domain">
+            <input type="text" id="productive-input" placeholder="example.com">
+            <button id="add-productive">Add</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Distracting Domains</label>
+          <div class="domain-list" id="distracting-domains">
+            <!-- Populated by JavaScript -->
+          </div>
+          <div class="add-domain">
+            <input type="text" id="distracting-input" placeholder="example.com">
+            <button id="add-distracting">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

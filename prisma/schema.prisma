@@ -1,0 +1,234 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User model for authentication
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  password      String?   // Optional for OAuth users
+  name          String?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relations
+  accounts      Account[]
+  sessions      Session[]
+  activities    Activity[]
+  pets          Pet[]
+  battles       Battle[]
+  achievements  Achievement[]
+  settings      UserSettings?
+}
+
+// NextAuth Account model
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+// NextAuth Session model
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// NextAuth Verification Token model
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// User settings for privacy and preferences
+model UserSettings {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Privacy settings
+  privacyMode     String    @default("blacklist") // "whitelist" or "blacklist"
+  whitelist       String    @default("[]") // JSON array of domains
+  blacklist       String    @default("[]") // JSON array of domains
+  
+  // Domain categorizations
+  productiveDomains    String    @default("[]") // JSON array
+  distractingDomains   String    @default("[]") // JSON array
+  
+  // Notification preferences
+  enableNotifications  Boolean   @default(true)
+  breakReminders       Boolean   @default(true)
+  achievementAlerts    Boolean   @default(true)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+// Activity tracking data
+model Activity {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Activity data
+  date            DateTime  @default(now())
+  domain          String
+  url             String
+  title           String
+  category        String    // "productive", "distracting", "neutral"
+  timeSpent       Int       // milliseconds
+  tabSwitches     Int       @default(0)
+  
+  // Aggregated stats
+  productivityScore    Int       @default(0)
+  totalTime           Int       @default(0)
+  productiveTime      Int       @default(0)
+  distractingTime     Int       @default(0)
+  
+  createdAt       DateTime  @default(now())
+  
+  @@index([userId, date])
+  @@index([domain])
+}
+
+// Pet system
+model Pet {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Pet attributes
+  name            String
+  type            String    @default("dragon")
+  level           Int       @default(1)
+  experience      Int       @default(0)
+  health          Int       @default(100)
+  maxHealth       Int       @default(100)
+  attack          Int       @default(10)
+  defense         Int       @default(5)
+  
+  // Evolution tracking
+  evolutionStage  Int       @default(1)
+  battlesWon      Int       @default(0)
+  monstersDefeated Int      @default(0)
+  
+  // Status
+  isActive        Boolean   @default(true)
+  lastFed         DateTime  @default(now())
+  happiness       Int       @default(100)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relations
+  battles         Battle[]
+}
+
+// Battle history
+model Battle {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  petId           String
+  pet             Pet       @relation(fields: [petId], references: [id], onDelete: Cascade)
+  
+  // Battle data
+  monsterType     String
+  monsterLevel    Int
+  result          String    // "victory", "defeat", "fled"
+  experienceGained Int      @default(0)
+  duration        Int       // milliseconds
+  
+  // Context
+  triggerUrl      String?   // What site triggered the monster
+  productivityScore Int     // Score at time of battle
+  
+  createdAt       DateTime  @default(now())
+  
+  @@index([userId, createdAt])
+}
+
+// Achievement system
+model Achievement {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Achievement data
+  type            String    // "first_monster", "productivity_streak", etc.
+  name            String
+  description     String
+  icon            String
+  
+  // Progress
+  progress        Int       @default(0)
+  maxProgress     Int       @default(1)
+  completed       Boolean   @default(false)
+  completedAt     DateTime?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@unique([userId, type])
+}
+
+// Daily statistics for analytics
+model DailyStats {
+  id              String    @id @default(cuid())
+  userId          String
+  date            DateTime
+  
+  // Aggregated data
+  totalTime       Int       @default(0)
+  productiveTime  Int       @default(0)
+  distractingTime Int       @default(0)
+  neutralTime     Int       @default(0)
+  
+  // Counts
+  tabSwitches     Int       @default(0)
+  uniqueDomains   Int       @default(0)
+  monstersSpawned Int       @default(0)
+  battlesWon      Int       @default(0)
+  
+  // Productivity metrics
+  avgProductivityScore Int  @default(0)
+  peakProductivityHour Int? // 0-23
+  
+  // Top domains (JSON)
+  topProductiveDomains  String @default("[]")
+  topDistractingDomains String @default("[]")
+  
+  createdAt       DateTime  @default(now())
+  
+  @@unique([userId, date])
+  @@index([userId, date])
+}
